@@ -311,6 +311,10 @@ cargo run -p onchain-id-client
 
 Deploys all contracts, registers an investor identity, issues a KYC claim, verifies eligibility, and mints 1000 WST.
 
+## Further Reading
+
+- [UI Documentation](ui/UI.md) — component reference, design system, API client, startup polling behavior
+
 ## Tech Stack
 
 | Layer | Technology |
