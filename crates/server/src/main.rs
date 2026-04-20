@@ -96,7 +96,9 @@ async fn main() -> Result<()> {
         .route("/api/status",                      get(routes::status::get_status))
         .route("/api/identities",                  get(routes::identities::list))
         .route("/api/identities",                  post(routes::identities::create))
+        .route("/api/identities/{address}",        get(routes::identities::get_detail))
         .route("/api/identities/{address}/claim",  post(routes::identities::issue_claim))
+        .route("/api/verify/{address}",            get(routes::verify::verify))
         .layer(cors)
         .with_state(state);
 

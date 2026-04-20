@@ -1,0 +1,7 @@
+target/
+contracts/cache/
+contracts/out/
+*.db
+crates/
+architecture/
+.env

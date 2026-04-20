@@ -1,0 +1,12 @@
+{
+  "buildCommand": "npm install && cd ui && npm install && npm run build",
+  "outputDirectory": "ui/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/:path*" }
+  ],
+  "functions": {
+    "api/identities/index.ts": { "maxDuration": 60 },
+    "api/identities/[address]/claim.ts": { "maxDuration": 60 },
+    "api/verify/[address].ts": { "maxDuration": 30 }
+  }
+}

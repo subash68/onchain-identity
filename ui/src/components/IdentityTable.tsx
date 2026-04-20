@@ -3,7 +3,8 @@ import type { Identity } from '../api'
 interface Props {
   identities: Identity[]
   actionLoading: string | null
-  onIssueClaim: (wallet: string) => void
+  onIssueClaim: (wallet: string, topic: number) => void
+  onRowClick: (wallet: string) => void
 }
 
 const COUNTRIES: Record<number, string> = {
@@ -23,8 +24,11 @@ const CopyIcon = () => (
   </svg>
 )
 
-export default function IdentityTable({ identities, actionLoading, onIssueClaim }: Props) {
-  const copy = (text: string) => navigator.clipboard.writeText(text)
+export default function IdentityTable({ identities, actionLoading, onIssueClaim, onRowClick }: Props) {
+  const copy = (e: React.MouseEvent, text: string) => {
+    e.stopPropagation()
+    navigator.clipboard.writeText(text)
+  }
 
   if (identities.length === 0) {
     return (
@@ -52,14 +56,18 @@ export default function IdentityTable({ identities, actionLoading, onIssueClaim 
           {identities.map(id => {
             const busy = actionLoading === id.wallet_address
             return (
-              <tr key={id.wallet_address}>
+              <tr
+                key={id.wallet_address}
+                onClick={() => onRowClick(id.wallet_address)}
+                style={{ cursor: 'pointer' }}
+              >
                 <td>
-                  <span className="addr" title={id.wallet_address} onClick={() => copy(id.wallet_address)}>
+                  <span className="addr" title={id.wallet_address} onClick={e => copy(e, id.wallet_address)}>
                     {trunc(id.wallet_address)} <CopyIcon />
                   </span>
                 </td>
                 <td>
-                  <span className="addr" title={id.identity_contract} onClick={() => copy(id.identity_contract)}>
+                  <span className="addr" title={id.identity_contract} onClick={e => copy(e, id.identity_contract)}>
                     {trunc(id.identity_contract)} <CopyIcon />
                   </span>
                 </td>
@@ -76,11 +84,11 @@ export default function IdentityTable({ identities, actionLoading, onIssueClaim 
                     ? <span className="badge badge-verified"><span className="dot dot-g" /> Verified</span>
                     : <span className="badge badge-pending"><span className="dot dot-y" /> Pending</span>}
                 </td>
-                <td>
+                <td onClick={e => e.stopPropagation()}>
                   <button
                     className="btn btn-ghost btn-sm"
                     disabled={id.has_kyc_claim || actionLoading !== null}
-                    onClick={() => onIssueClaim(id.wallet_address)}
+                    onClick={() => onIssueClaim(id.wallet_address, 1)}
                   >
                     {busy && <span className="spinner" />}
                     {id.has_kyc_claim ? 'Claimed' : 'Issue KYC'}
@@ -91,6 +99,9 @@ export default function IdentityTable({ identities, actionLoading, onIssueClaim 
           })}
         </tbody>
       </table>
+      <div style={{ padding: '8px 16px', fontSize: 11, color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
+        Click a row to view identity details and claims
+      </div>
     </div>
   )
 }

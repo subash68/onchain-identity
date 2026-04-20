@@ -1,0 +1,17 @@
+{
+  "name": "onchain-id",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd ui && npm install && npm run build"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.3.3",
+    "viem": "^2.21.54"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vercel/node": "^5.1.7",
+    "typescript": "^5.7.2"
+  }
+}

@@ -183,9 +183,10 @@ contract Identity is IIdentity, Ownable {
 
         claimId = keccak256(abi.encode(_issuer, _topic));
 
-        // Remove old entry from topic index if this is an update.
         if (_claims[claimId].issuer != address(0)) {
+            // Update: remove from old topic index, re-add under (possibly new) topic.
             _removeFromTopicIndex(claimId, _claims[claimId].topic);
+            _claimsByTopic[_topic].push(claimId);
             emit ClaimChanged(claimId, _topic, _scheme, _issuer, _signature, _data, _uri);
         } else {
             _claimsByTopic[_topic].push(claimId);

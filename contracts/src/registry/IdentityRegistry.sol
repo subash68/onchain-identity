@@ -130,28 +130,17 @@ contract IdentityRegistry is IIdentityRegistry, Ownable {
                 if (!_trustedIssuersRegistry.isTrustedIssuer(issuerAddr)) continue;
                 if (!_trustedIssuersRegistry.hasClaimTopic(issuerAddr, topic)) continue;
 
-                // Signature must be valid (and not revoked for ClaimIssuers).
+                // isClaimValid covers signature verification AND revocation.
+                // If it returns false (invalid sig or revoked), skip to the next claim.
                 IClaimIssuer issuer = IClaimIssuer(issuerAddr);
                 try issuer.isClaimValid(userIdentity, topic, sig, data) returns (bool valid) {
                     if (valid) {
                         topicSatisfied = true;
                         break;
                     }
+                    // valid == false → try next claim
                 } catch {
-                    continue;
-                }
-
-                // If the issuer supports revocation, check it.
-                bytes32 claimId = keccak256(abi.encode(issuerAddr, topic));
-                try issuer.isClaimRevoked(claimId) returns (bool revoked) {
-                    if (!revoked) {
-                        topicSatisfied = true;
-                        break;
-                    }
-                } catch {
-                    // Not a ClaimIssuer with revocation — treat as valid.
-                    topicSatisfied = true;
-                    break;
+                    // call reverted → try next claim
                 }
             }
 

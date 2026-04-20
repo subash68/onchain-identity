@@ -17,6 +17,8 @@ contract Token is ERC20, Ownable, IToken {
     IIdentityRegistry private _identityRegistry;
     ICompliance private _compliance;
 
+    event IdentityRegistryUpdated(address indexed newRegistry);
+
     mapping(address => bool) private _frozen;
     mapping(address => uint256) private _frozenTokens;
     mapping(address => bool) private _agents;
@@ -135,6 +137,12 @@ contract Token is ERC20, Ownable, IToken {
     // -------------------------------------------------------------------------
     // Queries
     // -------------------------------------------------------------------------
+
+    function setIdentityRegistry(address newRegistry) external onlyOwner {
+        require(newRegistry != address(0), "Token: zero registry");
+        _identityRegistry = IIdentityRegistry(newRegistry);
+        emit IdentityRegistryUpdated(newRegistry);
+    }
 
     function identityRegistry() external view override returns (IIdentityRegistry) {
         return _identityRegistry;

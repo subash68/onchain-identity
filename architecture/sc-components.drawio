@@ -1,0 +1,136 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/27.0.9 Chrome/134.0.6998.205 Electron/35.4.0 Safari/537.36" version="27.0.9">
+  <diagram id="FGdGGOsxxJj7vd0RyWkh" name="Page-1">
+    <mxGraphModel dx="1479" dy="886" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ext_erc20" value="&lt;i&gt;&amp;lt;&amp;lt;OpenZeppelin&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ERC20&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="890" y="30" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ownable" value="&lt;i&gt;&amp;lt;&amp;lt;OpenZeppelin&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Ownable&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="890" y="116" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="token" value="&lt;i&gt;&amp;lt;&amp;lt;ERC-3643&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;Token&lt;/b&gt;&lt;hr/&gt;- _identityRegistry: IIdentityRegistry&lt;br/&gt;- _compliance: ICompliance&lt;br/&gt;- _frozen: mapping(addr→bool)&lt;br/&gt;- _agents: mapping(addr→bool)&lt;hr/&gt;+ mint(to, amount)&lt;br/&gt;+ burn(from, amount)&lt;br/&gt;+ transfer / transferFrom&lt;br/&gt;+ forcedTransfer(from, to, amount)&lt;br/&gt;+ setIdentityRegistry(newReg)&lt;br/&gt;+ addAgent / removeAgent" style="text;strokeColor=#6c8ebf;fillColor=#dae8fc;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="295" y="20" width="275" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="id_reg" value="&lt;i&gt;&amp;lt;&amp;lt;Registry&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;IdentityRegistry&lt;/b&gt;&lt;hr/&gt;- _claimTopicsRegistry&lt;br/&gt;- _trustedIssuersRegistry&lt;br/&gt;- _identities: mapping(addr→IIdentity)&lt;br/&gt;- _investorCountry: mapping(addr→uint16)&lt;br/&gt;- _agents: mapping(addr→bool)&lt;hr/&gt;+ registerIdentity(wallet, identity, country)&lt;br/&gt;+ deleteIdentity / updateIdentity&lt;br/&gt;+ updateCountry(wallet, country)&lt;br/&gt;+ isVerified(wallet) → bool&lt;br/&gt;+ addAgent / removeAgent" style="text;strokeColor=#d6b656;fillColor=#fff2cc;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="30" y="360" width="285" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="compliance" value="&lt;i&gt;&amp;lt;&amp;lt;Compliance&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;BasicCompliance&lt;/b&gt;&lt;hr/&gt;- maxInvestors: uint256&lt;br/&gt;- maxTokensPerInvestor: uint256&lt;br/&gt;- blockedCountries: mapping(uint16→bool)&lt;br/&gt;- _boundTokens: mapping(addr→bool)&lt;br/&gt;- balances: mapping(addr→uint256)&lt;hr/&gt;+ canTransfer(from, to, amount) → bool&lt;br/&gt;+ transferred / created / destroyed&lt;br/&gt;+ bindToken / unbindToken&lt;br/&gt;+ blockCountry / unblockCountry" style="text;strokeColor=#9673a6;fillColor=#e1d5e7;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="630" y="360" width="270" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="topics_reg" value="&lt;i&gt;&amp;lt;&amp;lt;Registry&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;ClaimTopicsRegistry&lt;/b&gt;&lt;hr/&gt;- _claimTopics: uint256[]&lt;br/&gt;- _topicExists: mapping(uint256→bool)&lt;hr/&gt;+ addClaimTopic(topic)&lt;br/&gt;+ removeClaimTopic(topic)&lt;br/&gt;+ getClaimTopics() → uint256[]" style="text;strokeColor=#d6b656;fillColor=#fff2cc;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="10" y="710" width="235" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="trusted_reg" value="&lt;i&gt;&amp;lt;&amp;lt;Registry&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;TrustedIssuersRegistry&lt;/b&gt;&lt;hr/&gt;- _trustedIssuers: IClaimIssuer[]&lt;br/&gt;- _issuerClaimTopics: mapping(addr→uint256[])&lt;br/&gt;- _isTrusted: mapping(addr→bool)&lt;hr/&gt;+ addTrustedIssuer(issuer, topics[])&lt;br/&gt;+ removeTrustedIssuer(issuer)&lt;br/&gt;+ isTrustedIssuer(addr) → bool&lt;br/&gt;+ hasClaimTopic(addr, topic) → bool&lt;br/&gt;+ getTrustedIssuers() → IClaimIssuer[]" style="text;strokeColor=#d6b656;fillColor=#fff2cc;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="275" y="710" width="265" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" value="&lt;i&gt;&amp;lt;&amp;lt;ERC-734 / ERC-735&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;Identity&lt;/b&gt;&lt;hr/&gt;- _keys: mapping(bytes32→Key)&lt;br/&gt;- _keysByPurpose: mapping(uint256→bytes32[])&lt;br/&gt;- _claims: mapping(bytes32→Claim)&lt;br/&gt;- _claimsByTopic: mapping(uint256→bytes32[])&lt;hr/&gt;+ addKey / removeKey / keyHasPurpose&lt;br/&gt;+ addClaim / removeClaim / getClaim&lt;br/&gt;+ getClaimIdsByTopic(topic) → bytes32[]&lt;br/&gt;+ isClaimValid(identity, topic, sig, data) → bool" style="text;strokeColor=#82b366;fillColor=#d5e8d4;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="590" y="695" width="265" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="claim_issuer" value="&lt;i&gt;&amp;lt;&amp;lt;Claim Authority&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr/&gt;&lt;b&gt;ClaimIssuer&lt;/b&gt;&lt;hr/&gt;- _revokedClaims: mapping(bytes32→bool)&lt;hr/&gt;+ isClaimValid(identity, topic, sig, data) → bool&lt;br/&gt;&lt;i&gt;  └ overrides Identity; adds revocation gate&lt;/i&gt;&lt;br/&gt;+ revokeClaim(claimId)&lt;br/&gt;+ isClaimRevoked(claimId) → bool" style="text;strokeColor=#82b366;fillColor=#d5e8d4;html=1;align=center;verticalAlign=top;spacingTop=6;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="895" y="710" width="275" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="extends" style="endArrow=block;endFill=0;fontSize=10;exitX=1;exitY=0.22;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="token" target="ext_erc20" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="extends" style="endArrow=block;endFill=0;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="token" target="ext_ownable" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="extends" style="endArrow=block;endFill=0;fontSize=10;" parent="1" source="id_reg" target="ext_ownable" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="390" />
+              <mxPoint x="610" y="144" />
+              <mxPoint x="890" y="144" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="extends" style="endArrow=block;endFill=0;fontSize=10;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="compliance" target="ext_ownable" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="extends" style="endArrow=block;endFill=0;fontSize=10;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=1;entryY=0.3;entryDx=0;entryDy=0;" parent="1" source="claim_issuer" target="identity" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="isVerified(wallet)" style="endArrow=open;endFill=0;dashed=1;fontSize=10;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="token" target="id_reg" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="canTransfer / transferred / created" style="endArrow=open;endFill=0;dashed=1;fontSize=10;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="token" target="compliance" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="getClaimTopics()" style="endArrow=open;endFill=0;dashed=1;fontSize=10;exitX=0.18;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=0;entryDx=0;entryDy=0;" parent="1" source="id_reg" target="topics_reg" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="isTrustedIssuer / hasClaimTopic" style="endArrow=open;endFill=0;dashed=1;fontSize=10;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.12;entryY=0;entryDx=0;entryDy=0;" parent="1" source="id_reg" target="trusted_reg" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="_identities (0..*)" style="endArrow=ERmany;endFill=0;dashed=0;fontSize=10;exitX=0.88;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2;entryDx=0;entryDy=0;" parent="1" source="id_reg" target="identity" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="648" />
+              <mxPoint x="560" y="723" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="isClaimValid()  (within isVerified)" style="endArrow=open;endFill=0;dashed=1;fontSize=10;exitX=1;exitY=0.88;exitDx=0;exitDy=0;entryX=0;entryY=0.55;entryDx=0;entryDy=0;" parent="1" source="id_reg" target="claim_issuer" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580" y="580" />
+              <mxPoint x="580" y="815" />
+              <mxPoint x="885" y="815" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="_trustedIssuers[ ]  (0..*)" style="endArrow=ERmany;endFill=0;dashed=0;fontSize=10;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.6;entryDx=0;entryDy=0;" parent="1" source="trusted_reg" target="claim_issuer" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="807" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ownable_note" value="All contracts also extend&lt;br/&gt;&lt;b&gt;Ownable&lt;/b&gt; (arrows omitted for clarity)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fff9c4;strokeColor=#d6b656;fontSize=10;align=center;size=14;" parent="1" vertex="1">
+          <mxGeometry x="890" y="208" width="205" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+          <mxGeometry x="10" y="967" width="1100" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_label" value="&lt;b&gt;Legend:&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="18" y="970" width="66" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_inh" value="Inheritance" style="endArrow=block;endFill=0;dashed=0;fontSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="88" y="989" as="sourcePoint" />
+            <mxPoint x="178" y="989" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg_call" value="Calls / Uses" style="endArrow=open;endFill=0;dashed=1;fontSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="218" y="989" as="sourcePoint" />
+            <mxPoint x="308" y="989" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg_holds" value="Holds (mapping / array)" style="endArrow=ERmany;endFill=0;dashed=0;fontSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="348" y="989" as="sourcePoint" />
+            <mxPoint x="438" y="989" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="chip1" value="Token" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="490" y="974" width="90" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="chip2" value="Registry" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="596" y="974" width="90" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="chip3" value="Identity" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="702" y="974" width="90" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="chip4" value="Compliance" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="808" y="974" width="96" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="chip5" value="External (OZ)" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="920" y="974" width="105" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

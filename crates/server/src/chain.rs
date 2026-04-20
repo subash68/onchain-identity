@@ -136,6 +136,7 @@ pub async fn deploy_trex_stack(
 }
 
 /// Deploy a new Identity and register the user's wallet in the IdentityRegistry.
+/// Idempotent: if the wallet is already registered on-chain, returns the existing identity address.
 pub async fn create_identity(
     rpc_url: &Url,
     deployer_key: &PrivateKeySigner,
@@ -149,36 +150,55 @@ pub async fn create_identity(
         .wallet(EthereumWallet::from(deployer_key.clone()))
         .connect_http(rpc_url.clone());
 
+    let registry = IdentityRegistry::new(deployment.identity_registry, &provider);
+
+    // Check if already registered on-chain — avoids "already registered" revert on re-runs.
+    let existing = Address(registry.identity(wallet_addr).call().await?.0);
+    if existing != Address::ZERO {
+        return Ok(existing);
+    }
+
+    // Not registered — deploy a new Identity contract and register it.
     let identity = Identity::deploy(&provider, deployer_addr).await?;
     let identity_addr = *identity.address();
 
-    let registry = IdentityRegistry::new(deployment.identity_registry, provider);
-    registry
+    let receipt = registry
         .registerIdentity(wallet_addr, identity_addr, country)
         .send()
         .await?
-        .watch()
+        .get_receipt()
         .await?;
+
+    if !receipt.status() {
+        eyre::bail!("registerIdentity reverted (tx: {:?})", receipt.transaction_hash);
+    }
 
     Ok(identity_addr)
 }
 
-/// Sign and submit a KYC claim for the given identity contract.
-pub async fn issue_kyc_claim(
+/// Sign and submit a claim of any topic for the given identity contract.
+///
+/// `topic` is the ERC-735 claim topic (e.g. 1 = KYC).
+/// `data_label` is embedded in the ABI-encoded claim data payload (e.g. "KYC_PASSED").
+pub async fn issue_claim(
     rpc_url: &Url,
     deployer_key: &PrivateKeySigner,
     claim_signer_key: &PrivateKeySigner,
     deployment: &Deployment,
     wallet_addr: Address,
     identity_addr: Address,
+    topic: u64,
+    data_label: &str,
 ) -> Result<()> {
     let provider = ProviderBuilder::new()
         .wallet(EthereumWallet::from(deployer_key.clone()))
         .connect_http(rpc_url.clone());
 
-    let claim_data: Vec<u8> = (wallet_addr, "KYC_PASSED").abi_encode();
+    let claim_data: Vec<u8> = (wallet_addr, data_label).abi_encode();
+    // Use abi_encode_params (not abi_encode) to match Solidity's abi.encode(a, b, c).
+    // abi_encode() on a dynamic tuple adds an outer offset word; abi_encode_params() does not.
     let data_hash: B256 = keccak256(
-        (identity_addr, U256::from(KYC_TOPIC), claim_data.clone()).abi_encode(),
+        (identity_addr, U256::from(topic), claim_data.clone()).abi_encode_params(),
     );
     let prefixed_hash: B256 = keccak256(
         [
@@ -191,20 +211,43 @@ pub async fn issue_kyc_claim(
     let sig = claim_signer_key.sign_hash_sync(&prefixed_hash)?;
     let sig_bytes: Vec<u8> = sig.as_bytes().to_vec();
 
-    let identity = Identity::new(identity_addr, provider);
-    identity
+    let identity = Identity::new(identity_addr, &provider);
+
+    // If a claim with the same (issuer, topic) already exists in the identity's _claims
+    // mapping, remove it first. The old contract has a bug where addClaim's update path
+    // removes the claimId from the topic index but never re-adds it, causing
+    // getClaimIdsByTopic to return empty after the first re-issue. Removing first forces
+    // addClaim through the else-path which always pushes to the topic index.
+    let claim_id = alloy::primitives::keccak256(
+        (deployment.claim_issuer, U256::from(topic)).abi_encode(),
+    );
+    let existing = identity.getClaim(claim_id.into()).call().await;
+    if let Ok(c) = existing {
+        if c.issuer != Address::ZERO {
+            let rm = identity.removeClaim(claim_id.into()).send().await?.get_receipt().await?;
+            if !rm.status() {
+                eyre::bail!("removeClaim reverted (tx: {:?})", rm.transaction_hash);
+            }
+        }
+    }
+
+    let receipt = identity
         .addClaim(
-            U256::from(KYC_TOPIC),
+            U256::from(topic),
             U256::from(1u64),
             deployment.claim_issuer,
             sig_bytes.into(),
             claim_data.into(),
-            "ipfs://kyc-demo".to_string(),
+            format!("ipfs://{data_label}-demo"),
         )
         .send()
         .await?
-        .watch()
+        .get_receipt()
         .await?;
+
+    if !receipt.status() {
+        eyre::bail!("addClaim transaction reverted (tx: {:?})", receipt.transaction_hash);
+    }
 
     Ok(())
 }
